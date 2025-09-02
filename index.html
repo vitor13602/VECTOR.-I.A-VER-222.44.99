@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vecto AI - Assistente Inteligente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ff88;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        .vecto-logo {
+            font-size: 4rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 30px rgba(0, 255, 136, 0.5); }
+            to { text-shadow: 0 0 50px rgba(0, 255, 136, 0.8), 0 0 60px rgba(0, 212, 255, 0.6); }
+        }
+
+        .status-panel {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 255, 136, 0.2);
+            text-align: center;
+            min-width: 400px;
+        }
+
+        .time-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .date-display {
+            font-size: 1.2rem;
+            color: #00ff88;
+            margin-bottom: 1rem;
+        }
+
+        .status {
+            font-size: 1.1rem;
+            color: #ffffff;
+            margin-bottom: 1rem;
+        }
+
+        .voice-button {
+            background: linear-gradient(45deg, #00ff88, #00d4ff);
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 2rem;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            margin: 1rem;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+        }
+
+        .voice-button.listening {
+            animation: pulse 1s infinite;
+            background: linear-gradient(45deg, #ff0080, #ff4000);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .response-area {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            min-height: 100px;
+            width: 100%;
+            max-width: 600px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .search-windows {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .search-window {
+            position: absolute;
+            background: rgba(0, 20, 40, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 10px;
+            padding: 1rem;
+            min-width: 300px;
+            max-width: 400px;
+            pointer-events: all;
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .search-window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: #ff4444;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .search-content {
+            color: #ffffff;
+            line-height: 1.5;
+        }
+
+        .commands-help {
+            background: rgba(0, 255, 136, 0.05);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            max-width: 600px;
+        }
+
+        .commands-help h3 {
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .commands-help ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .commands-help li {
+            color: #ffffff;
+            margin-bottom: 0.3rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .commands-help li:before {
+            content: "▶";
+            color: #00ff88;
+            position: absolute;
+            left: 0;
+        }
+
+        @media (max-width: 768px) {
+            .vecto-logo {
+                font-size: 2.5rem;
+            }
+            
+            .status-panel {
+                min-width: 300px;
+                padding: 1.5rem;
+            }
+            
+            .time-display {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="vecto-logo">VECTO AI</h1>
+        
+        <div class="status-panel">
+            <div class="time-display" id="timeDisplay">00:00:00</div>
+            <div class="date-display" id="dateDisplay">Carregando...</div>
+            <div class="status" id="statusText">Pronta para ajudar! Clique no microfone e fale comigo.</div>
+            
+            <button class="voice-button" id="voiceButton" onclick="toggleListening()">🎤</button>
+            
+            <div class="response-area" id="responseArea">
+                Olá! Eu sou a Vecto, sua assistente de IA. Posso ajudar com:
+                <br>• Horário e data atual
+                <br>• Informações sobre futebol
+                <br>• Cálculos matemáticos
+                <br>• Perguntas gerais
+                <br>• Piadas e curiosidades
+                <br>• E muito mais!
+            </div>
+        </div>
+
+        <div class="commands-help">
+            <h3>Comandos Disponíveis:</h3>
+            <ul>
+                <li>"Que horas são?" - Fala o horário atual</li>
+                <li>"Que dia é hoje?" - Fala a data atual</li>
+                <li>"Quanto é 2 + 2?" - Faz cálculos matemáticos</li>
+                <li>"Conte uma piada" - Conta uma piada</li>
+                <li>"Times do Brasil" - Lista times de futebol</li>
+                <li>"O que é..." - Explica conceitos</li>
+                <li>"Curiosidade" - Compartilha fatos interessantes</li>
+                <li>"Ajuda" - Mostra todos os comandos</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="search-windows" id="searchWindows"></div>
+
+    <script>
+        let isListening = false;
+        let recognition = null;
+        let synthesis = window.speechSynthesis;
+        let windowCounter = 0;
+
+        // Inicializar reconhecimento de voz
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'pt-BR';
+
+            recognition.onstart = function() {
+                document.getElementById('statusText').textContent = 'Escutando... Fale agora!';
+                document.getElementById('voiceButton').classList.add('listening');
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                processCommand(transcript);
+            };
+
+            recognition.onerror = function(event) {
+                document.getElementById('statusText').textContent = 'Erro no reconhecimento de voz. Tente novamente.';
+                isListening = false;
+                document.getElementById('voiceButton').classList.remove('listening');
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                document.getElementById('voiceButton').classList.remove('listening');
+                document.getElementById('statusText').textContent = 'Pronta para ajudar! Clique no microfone e fale comigo.';
+            };
+        }
+
+        function toggleListening() {
+            if (!recognition) {
+                speak('Desculpe, seu navegador não suporta reconhecimento de voz.');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+                isListening = true;
+            }
+        }
+
+        function speak(text) {
+            if (synthesis.speaking) {
+                synthesis.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 0.9;
+            utterance.pitch = 1.1;
+            
+            // Tentar usar uma voz feminina em português
+            const voices = synthesis.getVoices();
+            const portugueseVoice = voices.find(voice => 
+                voice.lang.includes('pt') && voice.name.toLowerCase().includes('female')
+            ) || voices.find(voice => voice.lang.includes('pt'));
+            
+            if (portugueseVoice) {
+                utterance.voice = portugueseVoice;
+            }
+
+            synthesis.speak(utterance);
+        }
+
+        function processCommand(command) {
+            const lowerCommand = command.toLowerCase();
+            document.getElementById('responseArea').textContent = `Você disse: "${command}"`;
+            
+            let response = '';
+
+            // Comandos de horário e data
+            if (lowerCommand.includes('que horas') || lowerCommand.includes('horário')) {
+                const now = new Date();
+                const time = now.toLocaleTimeString('pt-BR');
+                response = `Agora são ${time}`;
+            }
+            else if (lowerCommand.includes('que dia') || lowerCommand.includes('data')) {
+                const now = new Date();
+                const date = now.toLocaleDateString('pt-BR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                response = `Hoje é ${date}`;
+            }
+            // Cálculos matemáticos
+            else if (lowerCommand.includes('quanto é') || lowerCommand.includes('calcule')) {
+                try {
+                    const mathExpression = lowerCommand.replace(/quanto é|calcule|x/g, '').replace(/vezes/g, '*').replace(/mais/g, '+').replace(/menos/g, '-').replace(/dividido por/g, '/');
+                    const numbers = mathExpression.match(/\d+/g);
+                    if (numbers && numbers.length >= 2) {
+                        const num1 = parseInt(numbers[0]);
+                        const num2 = parseInt(numbers[1]);
+                        let result;
+                        if (lowerCommand.includes('mais') || lowerCommand.includes('+')) {
+                            result = num1 + num2;
+                        } else if (lowerCommand.includes('menos') || lowerCommand.includes('-')) {
+                            result = num1 - num2;
+                        } else if (lowerCommand.includes('vezes') || lowerCommand.includes('*')) {
+                            result = num1 * num2;
+                        } else if (lowerCommand.includes('dividido') || lowerCommand.includes('/')) {
+                            result = num1 / num2;
+                        } else {
+                            result = num1 + num2; // padrão para soma
+                        }
+                        response = `O resultado é ${result}`;
+                    } else {
+                        response = 'Não consegui entender o cálculo. Tente algo como "quanto é 2 mais 3"';
+                    }
+                } catch (error) {
+                    response = 'Erro no cálculo. Tente novamente com números mais simples.';
+                }
+            }
+            // Futebol
+            else if (lowerCommand.includes('futebol') || lowerCommand.includes('time') || lowerCommand.includes('flamengo') || lowerCommand.includes('corinthians')) {
+                const teams = ['Flamengo', 'Corinthians', 'Palmeiras', 'São Paulo', 'Santos', 'Vasco', 'Botafogo', 'Fluminense', 'Grêmio', 'Internacional'];
+                if (lowerCommand.includes('times do brasil') || lowerCommand.includes('times brasileiros')) {
+                    response = `Os principais times do Brasil são: ${teams.join(', ')}`;
+                } else {
+                    response = 'Posso falar sobre futebol! Pergunte sobre times do Brasil ou seu time favorito.';
+                }
+                createSearchWindow('Futebol', response);
+            }
+            // Piadas
+            else if (lowerCommand.includes('piada') || lowerCommand.includes('conte uma piada')) {
+                const jokes = [
+                    'Por que os pássaros voam para o sul no inverno? Porque é longe demais para ir andando!',
+                    'O que o pato disse para a pata? Vem quá!',
+                    'Por que o livro de matemática estava triste? Porque tinha muitos problemas!',
+                    'O que é que a impressora falou para a outra impressora? Essa folha é sua ou é impressão minha?'
+                ];
+                response = jokes[Math.floor(Math.random() * jokes.length)];
+            }
+            // Curiosidades
+            else if (lowerCommand.includes('curiosidade') || lowerCommand.includes('fato interessante')) {
+                const facts = [
+                    'Os polvos têm três corações e sangue azul!',
+                    'Uma nuvem pode pesar mais de um milhão de quilos!',
+                    'Os golfinhos têm nomes para si mesmos!',
+                    'O mel nunca estraga. Arqueólogos encontraram mel comestível em tumbas egípcias de 3000 anos!'
+                ];
+                response = facts[Math.floor(Math.random() * facts.length)];
+                createSearchWindow('Curiosidade', response);
+            }
+            // Definições
+            else if (lowerCommand.includes('o que é') || lowerCommand.includes('defina')) {
+                response = 'Posso explicar conceitos básicos! Tente perguntar sobre tecnologia, ciência ou outros tópicos gerais.';
+                createSearchWindow('Definição', response);
+            }
+            // Ajuda
+            else if (lowerCommand.includes('ajuda') || lowerCommand.includes('comandos')) {
+                response = 'Posso ajudar com horário, data, cálculos, futebol, piadas, curiosidades e muito mais! Veja os comandos na tela.';
+            }
+            // Conversação geral
+            else if (lowerCommand.includes('olá') || lowerCommand.includes('oi')) {
+                response = 'Olá! Como posso ajudar você hoje?';
+            }
+            else if (lowerCommand.includes('como você está')) {
+                response = 'Estou funcionando perfeitamente e pronta para ajudar!';
+            }
+            else if (lowerCommand.includes('obrigado') || lowerCommand.includes('obrigada')) {
+                response = 'De nada! Estou sempre aqui para ajudar.';
+            }
+            // Comando não reconhecido
+            else {
+                response = 'Não entendi esse comando. Tente perguntar sobre horário, cálculos, futebol ou diga "ajuda" para ver todos os comandos.';
+            }
+
+            document.getElementById('responseArea').textContent = response;
+            speak(response);
+        }
+
+        function createSearchWindow(title, content) {
+            windowCounter++;
+            const windowsContainer = document.getElementById('searchWindows');
+            
+            const searchWindow = document.createElement('div');
+            searchWindow.className = 'search-window';
+            searchWindow.style.top = Math.random() * 200 + 100 + 'px';
+            searchWindow.style.left = Math.random() * 300 + 100 + 'px';
+            
+            searchWindow.innerHTML = `
+                <div class="search-window-header">
+                    <span>${title} #${windowCounter}</span>
+                    <button class="close-btn" onclick="this.parentElement.parentElement.remove()">×</button>
+                </div>
+                <div class="search-content">${content}</div>
+            `;
+            
+            windowsContainer.appendChild(searchWindow);
+            
+            // Auto-remover após 10 segundos
+            setTimeout(() => {
+                if (searchWindow.parentElement) {
+                    searchWindow.remove();
+                }
+            }, 10000);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('pt-BR');
+            const dateString = now.toLocaleDateString('pt-BR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            document.getElementById('timeDisplay').textContent = timeString;
+            document.getElementById('dateDisplay').textContent = dateString;
+        }
+
+        // Atualizar horário a cada segundo
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Carregar vozes quando disponíveis
+        if (synthesis.onvoiceschanged !== undefined) {
+            synthesis.onvoiceschanged = function() {
+                // Vozes carregadas
+            };
+        }
+
+        // Mensagem de boas-vindas
+        window.addEventListener('load', function() {
+            setTimeout(() => {
+                speak('Olá! Eu sou a Vecto, sua assistente de inteligência artificial. Estou pronta para ajudar!');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
